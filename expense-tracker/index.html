@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f5f5;
+      --surface: #ffffff;
+      --border: #e0e0e0;
+      --text: #1a1a1a;
+      --text-muted: #666;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --green: #22c55e;
+      --radius: 10px;
+      --shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    header {
+      max-width: 800px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .month-nav button {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .month-nav button:hover { background: var(--border); }
+
+    #month-label {
+      font-weight: 600;
+      font-size: 1rem;
+      min-width: 130px;
+      text-align: center;
+    }
+
+    .main {
+      max-width: 800px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 620px) {
+      .main { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Summary */
+    .summary-total {
+      font-size: 2.4rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .summary-count {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .category-bars { display: flex; flex-direction: column; gap: 10px; }
+
+    .cat-row { display: flex; flex-direction: column; gap: 4px; }
+
+    .cat-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+    }
+
+    .cat-name { font-weight: 500; }
+    .cat-amount { color: var(--text-muted); }
+
+    .bar-track {
+      height: 8px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    /* Form */
+    .form-grid { display: flex; flex-direction: column; gap: 12px; }
+
+    label { font-size: 0.85rem; font-weight: 500; color: var(--text-muted); display: block; margin-bottom: 4px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    button.primary {
+      width: 100%;
+      padding: 10px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 4px;
+    }
+
+    button.primary:hover { background: var(--accent-hover); }
+
+    /* Expense list */
+    .expense-list-wrap {
+      grid-column: 1 / -1;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .list-header h2 { margin-bottom: 0; }
+
+    #search {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      width: 200px;
+      outline: none;
+    }
+
+    #search:focus { border-color: var(--accent); }
+
+    .expense-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .expense-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: background 0.1s;
+    }
+
+    .expense-item:hover { background: var(--bg); }
+
+    .cat-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .expense-info { flex: 1; min-width: 0; }
+
+    .expense-desc {
+      font-weight: 500;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .expense-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .expense-amount {
+      font-weight: 700;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--border);
+      font-size: 1.1rem;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color 0.15s;
+      flex-shrink: 0;
+    }
+
+    .delete-btn:hover { color: var(--danger); }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1a1a1a;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    #toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>💰 Expense Tracker</h1>
+  <div class="month-nav">
+    <button id="prev-month">&#8592;</button>
+    <span id="month-label"></span>
+    <button id="next-month">&#8594;</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Summary Card -->
+  <div class="card" id="summary-card">
+    <h2>This Month</h2>
+    <div class="summary-total" id="total-amount">$0.00</div>
+    <div class="summary-count" id="expense-count">0 expenses</div>
+    <div class="category-bars" id="category-bars"></div>
+  </div>
+
+  <!-- Add Expense Card -->
+  <div class="card">
+    <h2>Add Expense</h2>
+    <form class="form-grid" id="expense-form" autocomplete="off">
+      <div>
+        <label for="desc">Description</label>
+        <input type="text" id="desc" placeholder="e.g. Grocery run" required maxlength="80" />
+      </div>
+      <div class="row-2">
+        <div>
+          <label for="amount">Amount ($)</label>
+          <input type="number" id="amount" placeholder="0.00" step="0.01" min="0.01" required />
+        </div>
+        <div>
+          <label for="date">Date</label>
+          <input type="date" id="date" required />
+        </div>
+      </div>
+      <div>
+        <label for="category">Category</label>
+        <select id="category">
+          <option value="Food">Food &amp; Drink</option>
+          <option value="Transport">Transport</option>
+          <option value="Housing">Housing</option>
+          <option value="Health">Health</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Utilities">Utilities</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <button type="submit" class="primary">Add Expense</button>
+    </form>
+  </div>
+
+  <!-- Expense List -->
+  <div class="card expense-list-wrap">
+    <div class="list-header">
+      <h2>Transactions</h2>
+      <input type="search" id="search" placeholder="Search…" />
+    </div>
+    <div class="expense-list" id="expense-list"></div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const CATEGORY_COLORS = {
+    Food:          '#f59e0b',
+    Transport:     '#3b82f6',
+    Housing:       '#8b5cf6',
+    Health:        '#22c55e',
+    Shopping:      '#ec4899',
+    Entertainment: '#f97316',
+    Utilities:     '#06b6d4',
+    Other:         '#6b7280',
+  };
+
+  // ---- State ----
+  let expenses = JSON.parse(localStorage.getItem('expenses') || '[]');
+  let viewDate = new Date();
+
+  // ---- Helpers ----
+  const fmt = n => '$' + Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const monthKey = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+  const save = () => localStorage.setItem('expenses', JSON.stringify(expenses));
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  // ---- Render ----
+  function render() {
+    const key = monthKey(viewDate);
+    const search = document.getElementById('search').value.trim().toLowerCase();
+
+    const monthExpenses = expenses
+      .filter(e => e.date.startsWith(key))
+      .filter(e => !search || e.desc.toLowerCase().includes(search) || e.category.toLowerCase().includes(search));
+
+    monthExpenses.sort((a, b) => b.date.localeCompare(a.date));
+
+    // Month label
+    document.getElementById('month-label').textContent =
+      viewDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+    // Total
+    const total = monthExpenses.reduce((s, e) => s + e.amount, 0);
+    document.getElementById('total-amount').textContent = fmt(total);
+    document.getElementById('expense-count').textContent =
+      `${monthExpenses.length} expense${monthExpenses.length !== 1 ? 's' : ''}`;
+
+    // Category breakdown
+    const bycat = {};
+    monthExpenses.forEach(e => { bycat[e.category] = (bycat[e.category] || 0) + e.amount; });
+    const sorted = Object.entries(bycat).sort((a, b) => b[1] - a[1]);
+    const barsEl = document.getElementById('category-bars');
+    if (sorted.length === 0) {
+      barsEl.innerHTML = '<div style="color:var(--text-muted);font-size:0.85rem">No data yet</div>';
+    } else {
+      barsEl.innerHTML = sorted.map(([cat, amt]) => `
+        <div class="cat-row">
+          <div class="cat-label">
+            <span class="cat-name">${cat}</span>
+            <span class="cat-amount">${fmt(amt)}</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${(amt/total*100).toFixed(1)}%;background:${CATEGORY_COLORS[cat] || '#6b7280'}"></div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Expense list
+    const listEl = document.getElementById('expense-list');
+    if (monthExpenses.length === 0) {
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">📋</div>
+          ${search ? 'No expenses match your search.' : 'No expenses this month.<br>Add one above!'}
+        </div>`;
+    } else {
+      listEl.innerHTML = monthExpenses.map(e => `
+        <div class="expense-item">
+          <div class="cat-dot" style="background:${CATEGORY_COLORS[e.category] || '#6b7280'}"></div>
+          <div class="expense-info">
+            <div class="expense-desc">${escHtml(e.desc)}</div>
+            <div class="expense-meta">${e.category} · ${formatDate(e.date)}</div>
+          </div>
+          <div class="expense-amount">${fmt(e.amount)}</div>
+          <button class="delete-btn" data-id="${e.id}" title="Delete">✕</button>
+        </div>
+      `).join('');
+    }
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function formatDate(str) {
+    const [y, m, d] = str.split('-');
+    return new Date(+y, +m-1, +d).toLocaleDateString('default', { month: 'short', day: 'numeric' });
+  }
+
+  // ---- Events ----
+  document.getElementById('expense-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const desc = document.getElementById('desc').value.trim();
+    const amount = parseFloat(document.getElementById('amount').value);
+    const date = document.getElementById('date').value;
+    const category = document.getElementById('category').value;
+
+    if (!desc || !amount || !date) return;
+
+    expenses.push({ id: Date.now(), desc, amount, date, category });
+    save();
+    render();
+    e.target.reset();
+    document.getElementById('date').value = today();
+    toast('Expense added!');
+  });
+
+  document.getElementById('expense-list').addEventListener('click', e => {
+    const btn = e.target.closest('.delete-btn');
+    if (!btn) return;
+    const id = parseInt(btn.dataset.id);
+    expenses = expenses.filter(ex => ex.id !== id);
+    save();
+    render();
+    toast('Deleted.');
+  });
+
+  document.getElementById('search').addEventListener('input', render);
+
+  document.getElementById('prev-month').addEventListener('click', () => {
+    viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
+    render();
+  });
+
+  document.getElementById('next-month').addEventListener('click', () => {
+    viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
+    render();
+  });
+
+  function today() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  // ---- Init ----
+  document.getElementById('date').value = today();
+  render();
+</script>
+</body>
+</html>
